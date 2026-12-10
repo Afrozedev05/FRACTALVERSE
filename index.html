@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FRACTALVERSE | Interactive Mathematics Lab</title>
+    <style>
+        :root {
+            --bg: #070b16;
+            --panel: #10182a;
+            --panel2: #151f35;
+            --line: #263653;
+            --text: #edf3ff;
+            --muted: #9eacc5;
+            --cyan: #62e6dc;
+            --violet: #9a8cff;
+            --gold: #ffd27a
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 15% 0%, #17264a 0%, transparent 38%), radial-gradient(ellipse at 90% 20%, #1c1740 0%, transparent 32%), var(--bg);
+            color: var(--text);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Arial, sans-serif;
+            min-height: 100vh
+        }
+
+        .wrap {
+            max-width: 1450px;
+            margin: auto;
+            padding: 26px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 18px;
+            margin-bottom: 24px
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 13px
+        }
+
+        .mark {
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, var(--cyan), var(--violet));
+            display: grid;
+            place-items: center;
+            color: #07101c;
+            font-weight: 900;
+            font-size: 22px;
+            box-shadow: 0 0 35px #62e6dc44
+        }
+
+        .eyebrow {
+            font-size: 10px;
+            letter-spacing: 2.5px;
+            color: var(--cyan);
+            font-weight: 800
+        }
+
+        .brand h1 {
+            font-size: 23px;
+            letter-spacing: 2px;
+            margin: 3px 0 0
+        }
+
+        .topnote {
+            color: var(--muted);
+            font-size: 12px;
+            text-align: right
+        }
+
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 20px;
+            margin: 12px 0 20px
+        }
+
+        .hero h2 {
+            font-size: clamp(25px, 4vw, 42px);
+            line-height: 1.05;
+            margin: 0 0 9px;
+            letter-spacing: -1.5px
+        }
+
+        .hero h2 span {
+            background: linear-gradient(90deg, var(--cyan), #b1a3ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            max-width: 650px;
+            line-height: 1.55;
+            font-size: 14px
+        }
+
+        .pill {
+            border: 1px solid #31536b;
+            color: var(--cyan);
+            background: #102638;
+            padding: 9px 13px;
+            border-radius: 99px;
+            font-size: 11px;
+            white-space: nowrap
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(290px, .75fr);
+            gap: 18px
+        }
+
+        .card {
+            background: linear-gradient(160deg, #121d32f2, #0d1526f5);
+            border: 1px solid var(--line);
+            border-radius: 19px;
+            box-shadow: 0 18px 60px #0005;
+            overflow: hidden
+        }
+
+        .canvas-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 17px;
+            border-bottom: 1px solid var(--line);
+            gap: 12px
+        }
+
+        .mode {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .btn {
+            border: 1px solid #344666;
+            background: #17243b;
+            color: var(--text);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .btn:hover {
+            border-color: var(--cyan);
+            transform: translateY(-1px)
+        }
+
+        .btn.active {
+            background: linear-gradient(135deg, #1e625f, #39316d);
+            border-color: #62e6dc;
+            color: white
+        }
+
+        .btn.primary {
+            background: linear-gradient(100deg, #1b8b87, #6554c8);
+            border: 0
+        }
+
+        .canvasbox {
+            position: relative;
+            background: #030611;
+            min-height: 390px
+        }
+
+        .canvasbox canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            aspect-ratio: 1.5;
+            cursor: crosshair
+        }
+
+        .overlay {
+            position: absolute;
+            left: 15px;
+            top: 13px;
+            background: #081020bd;
+            border: 1px solid #344666;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font-size: 11px;
+            color: #cbd7ee;
+            backdrop-filter: blur(8px)
+        }
+
+        .hint {
+            position: absolute;
+            right: 14px;
+            bottom: 12px;
+            color: #d5e1f5;
+            background: #081020b8;
+            padding: 7px 10px;
+            border-radius: 8px;
+            font-size: 10px
+        }
+
+        .canvas-foot {
+            padding: 12px 16px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            color: var(--muted);
+            font-size: 11px;
+            border-top: 1px solid var(--line)
+        }
+
+        .controls {
+            padding: 17px
+        }
+
+        .section-title {
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--cyan);
+            font-weight: 800;
+            margin: 0 0 13px
+        }
+
+        .control {
+            margin: 0 0 19px
+        }
+
+        .control-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+            margin-bottom: 9px;
+            color: #d9e3f5
+        }
+
+        .value {
+            color: var(--gold);
+            font-variant-numeric: tabular-nums
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: #65ded5;
+            cursor: pointer
+        }
+
+        .select {
+            width: 100%;
+            background: #0d1729;
+            color: var(--text);
+            border: 1px solid #344666;
+            border-radius: 9px;
+            padding: 10px;
+            font-size: 12px
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px
+        }
+
+        .actions .btn {
+            width: 100%
+        }
+
+        .sidecard {
+            padding: 17px;
+            margin-top: 15px
+        }
+
+        .sidecard:first-child {
+            margin-top: 0
+        }
+
+        .equation {
+            font-family: Georgia, serif;
+            font-size: 22px;
+            text-align: center;
+            padding: 15px 8px;
+            color: #fff;
+            background: #0b1425;
+            border: 1px solid #293a58;
+            border-radius: 12px;
+            margin: 10px 0
+        }
+
+        .eqsub {
+            text-align: center;
+            color: var(--muted);
+            font-size: 11px
+        }
+
+        .steps {
+            display: grid;
+            gap: 10px
+        }
+
+        .step {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            font-size: 12px;
+            line-height: 1.5;
+            color: #c6d2e7
+        }
+
+        .num {
+            width: 23px;
+            height: 23px;
+            flex: 0 0 23px;
+            border-radius: 8px;
+            background: #1d3950;
+            color: var(--cyan);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 11px
+        }
+
+        .statgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 9px;
+            margin-top: 12px
+        }
+
+        .stat {
+            background: #0b1425;
+            border: 1px solid #263653;
+            padding: 11px;
+            border-radius: 11px
+        }
+
+        .stat small {
+            display: block;
+            color: var(--muted);
+            font-size: 10px;
+            margin-bottom: 5px
+        }
+
+        .stat strong {
+            font-size: 16px;
+            color: var(--gold);
+            font-variant-numeric: tabular-nums
+        }
+
+        .explain {
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .presets {
+            display: flex;
+            gap: 7px;
+            flex-wrap: wrap
+        }
+
+        .preset {
+            font-size: 10px;
+            padding: 7px 9px
+        }
+
+        .footer {
+            text-align: center;
+            color: #7787a3;
+            font-size: 10px;
+            padding: 22px 0 6px;
+            letter-spacing: .5px
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #193b42;
+            border: 1px solid #4b9f9a;
+            color: #eaffff;
+            padding: 10px 16px;
+            border-radius: 10px;
+            font-size: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: .25s
+        }
+
+        .toast.show {
+            opacity: 1
+        }
+
+        .loading {
+            position: absolute;
+            inset: 0;
+            display: none;
+            place-items: center;
+            background: #03061199;
+            color: #dff;
+            font-size: 13px
+        }
+
+        .loading.show {
+            display: grid
+        }
+
+        @media(max-width:900px) {
+            .layout {
+                grid-template-columns: 1fr
+            }
+
+            .hero {
+                align-items: start;
+                flex-direction: column
+            }
+
+            .topnote {
+                display: none
+            }
+
+            .wrap {
+                padding: 15px
+            }
+
+            .canvasbox {
+                min-height: 0
+            }
+        }
+
+        @media(max-width:520px) {
+            .canvas-head {
+                align-items: flex-start;
+                flex-direction: column
+            }
+
+            .brand h1 {
+                font-size: 18px
+            }
+
+            .canvasbox canvas {
+                aspect-ratio: 1.12
+            }
+
+            .pill {
+                white-space: normal
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="top">
+            <div class="brand">
+                <div class="mark">∞</div>
+                <div>
+                    <div class="eyebrow">MATHEMATICS • VISUAL COMPUTING • DISCOVERY</div>
+                    <h1>FRACTALVERSE</h1>
+                </div>
+            </div>
+            <div class="topnote">MATHEMATICA 2K26<br>Interactive Mathematical Exhibition</div>
+        </header>
+        <section class="hero">
+            <div>
+                <h2>Explore the <span>infinite.</span></h2>
+                <p>How can a simple equation create endlessly intricate worlds? Experiment with complex numbers,
+                    iteration and fractal geometry in this interactive mathematical laboratory.</p>
+            </div>
+            <div class="pill">● LIVE MATHEMATICAL SIMULATION</div>
+        </section>
+        <div class="layout">
+            <main>
+                <section class="card">
+                    <div class="canvas-head">
+                        <div class="mode"><button class="btn active" id="mandelBtn">Mandelbrot Set</button><button
+                                class="btn" id="juliaBtn">Julia Set</button></div>
+                        <div class="mode"><button class="btn" id="resetBtn">↺ Reset view</button><button
+                                class="btn primary" id="renderBtn">▶ Render</button></div>
+                    </div>
+                    <div class="canvasbox"><canvas id="fractal" width="900" height="600"
+                            aria-label="Interactive fractal visualization"></canvas>
+                        <div class="overlay" id="modeLabel">MANDELBROT • z₀ = 0</div>
+                        <div class="hint">Click anywhere to zoom in · Shift + click to zoom out</div>
+                        <div class="loading" id="loading">Calculating fractal…</div>
+                    </div>
+                    <div class="canvas-foot"><span id="coords">Center: −0.50 + 0.00i</span><span id="zoomReadout">Zoom:
+                            1.00×</span><span id="pixelReadout">900 × 600 pixels</span></div>
+                </section>
+                <section class="card sidecard" style="margin-top:15px">
+                    <div class="section-title">Explore mathematical landmarks</div>
+                    <div class="presets"><button class="btn preset" data-preset="classic">Classic view</button><button
+                            class="btn preset" data-preset="seahorse">Seahorse valley</button><button class="btn preset"
+                            data-preset="elephant">Elephant valley</button><button class="btn preset"
+                            data-preset="spiral">Spiral detail</button></div>
+                </section>
+            </main>
+            <aside>
+                <section class="card controls">
+                    <div class="section-title">Experiment controls</div>
+                    <div class="control">
+                        <div class="control-top"><label for="iterations">Maximum iterations</label><span class="value"
+                                id="iterVal">140</span></div><input id="iterations" type="range" min="40" max="320"
+                            step="10" value="140">
+                    </div>
+                    <div class="control">
+                        <div class="control-top"><label for="zoom">Zoom level</label><span class="value"
+                                id="zoomVal">1.00×</span></div><input id="zoom" type="range" min="1" max="18"
+                            step="0.25" value="1">
+                    </div>
+                    <div class="control">
+                        <div class="control-top"><label for="palette">Colour palette</label></div><select class="select"
+                            id="palette">
+                            <option value="ocean">Ocean glow</option>
+                            <option value="fire">Solar flare</option>
+                            <option value="ice">Arctic ice</option>
+                            <option value="mono">Monochrome</option>
+                        </select>
+                    </div>
+                    <div class="control" id="juliaControl" style="display:none">
+                        <div class="control-top"><label for="juliaC">Julia parameter (real part)</label><span
+                                class="value" id="juliaVal">−0.12</span></div><input id="juliaC" type="range" min="-0.8"
+                            max="0.4" step="0.01" value="-0.12">
+                    </div>
+                    <div class="actions"><button class="btn" id="randomBtn">✦ Surprise me</button><button class="btn"
+                            id="saveBtn">↓ Save image</button></div>
+                </section>
+                <section class="card sidecard">
+                    <div class="section-title">The mathematics behind it</div>
+                    <div class="equation">z<sub>n+1</sub> = z<sub>n</sub><sup>2</sup> + c</div>
+                    <div class="eqsub">A simple iterative rule. A complex world.</div>
+                    <div class="steps" style="margin-top:16px">
+                        <div class="step"><span class="num">1</span><span>Start with a complex number <b>c = a + bi</b>
+                                (Mandelbrot) or an initial point <b>z₀</b> (Julia).</span></div>
+                        <div class="step"><span class="num">2</span><span>Apply the same equation repeatedly to generate
+                                a sequence.</span></div>
+                        <div class="step"><span class="num">3</span><span>If the magnitude grows beyond 2, the sequence
+                                escapes. Otherwise, it may remain bounded.</span></div>
+                        <div class="step"><span class="num">4</span><span>Colour each point according to how quickly it
+                                escapes. The boundary creates intricate fractal patterns.</span></div>
+                    </div>
+                </section>
+                <section class="card sidecard">
+                    <div class="section-title">Live experiment data</div>
+                    <div class="statgrid">
+                        <div class="stat"><small>FRACTAL TYPE</small><strong id="typeStat">Mandelbrot</strong></div>
+                        <div class="stat"><small>ITERATION LIMIT</small><strong id="iterationStat">140</strong></div>
+                        <div class="stat"><small>VIEW MAGNIFICATION</small><strong id="zoomStat">1.00×</strong></div>
+                        <div class="stat"><small>COMPLEX PLANE</small><strong>ℂ</strong></div>
+                    </div>
+                    <p class="explain" id="experimentNote">The Mandelbrot set maps each point c in the complex plane.
+                        Points that do not escape are part of the set.</p>
+                </section>
+            </aside>
+        </div>
+        <div class="footer">BUILT FOR MATHEMATICA 2K26 · AN ORIGINAL INTERACTIVE EXPLORATION OF FRACTAL GEOMETRY</div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <script>
+        (() => {
+            const canvas = document.getElementById('fractal'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+            const $ = id => document.getElementById(id);
+            let mode = 'mandel', centerX = -0.5, centerY = 0, zoom = 1, maxIter = 140, palette = 'ocean', juliaReal = -0.12, isRendering = false;
+            const palettes = { ocean: [[3, 8, 25], [12, 48, 92], [20, 155, 166], [106, 238, 213], [218, 248, 230]], fire: [[12, 4, 20], [94, 20, 45], [218, 65, 28], [255, 177, 54], [255, 242, 175]], ice: [[3, 12, 28], [28, 69, 117], [66, 157, 204], [168, 226, 246], [245, 255, 255]], mono: [[0, 0, 0], [55, 55, 65], [115, 115, 125], [190, 190, 195], [255, 255, 255]] };
+            function mix(a, b, t) { return a.map((v, i) => Math.round(v + (b[i] - v) * t)) }
+            function colorize(t) { const stops = palettes[palette]; let x = (t % 1) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)); return mix(stops[i], stops[i + 1], x - i) }
+            function draw() { if (isRendering) return; isRendering = true; $('loading').classList.add('show'); $('renderBtn').textContent = '… Rendering'; requestAnimationFrame(() => { const w = canvas.width, h = canvas.height, img = ctx.createImageData(w, h), d = img.data; const aspect = w / h, scale = 1.65 / zoom; const minX = centerX - scale * aspect / 2, maxY = centerY + scale / 2; const juliaC = j => juliaReal; for (let py = 0; py < h; py++) { let ci = maxY - (py / h) * scale; for (let px = 0; px < w; px++) { let cr = minX + (px / w) * scale, zr, zi, ccr, cci; if (mode === 'mandel') { zr = 0; zi = 0; ccr = cr; cci = ci } else { zr = cr; zi = ci; ccr = juliaC; cci = 0.156 } let n = 0, zr2 = zr * zr, zi2 = zi * zi; while (zr2 + zi2 <= 4 && n < maxIter) { zi = 2 * zr * zi + cci; zr = zr2 - zi2 + ccr; zr2 = zr * zr; zi2 = zi * zi; n++ } let idx = (py * w + px) * 4; if (n >= maxIter) { d[idx] = 3; d[idx + 1] = 5; d[idx + 2] = 15 } else { let smooth = n + 1 - Math.log2(Math.max(1, Math.log2(Math.sqrt(zr2 + zi2)))); let t = (smooth / maxIter * 3.7) % 1; let col = colorize(t); d[idx] = col[0]; d[idx + 1] = col[1]; d[idx + 2] = col[2] } d[idx + 3] = 255 } } ctx.putImageData(img, 0, 0); isRendering = false; $('loading').classList.remove('show'); $('renderBtn').textContent = '▶ Render'; updateReadouts() }) }
+            function updateReadouts() { $('coords').textContent = `Center: ${centerX.toFixed(5)} ${centerY < 0 ? '−' : '+'} ${Math.abs(centerY).toFixed(5)}i`; $('zoomReadout').textContent = `Zoom: ${zoom.toFixed(2)}×`; $('zoomVal').textContent = zoom.toFixed(2) + '×'; $('zoom').value = Math.min(18, zoom); $('zoomStat').textContent = zoom.toFixed(2) + '×'; $('iterationStat').textContent = maxIter; $('typeStat').textContent = mode === 'mandel' ? 'Mandelbrot' : 'Julia'; $('modeLabel').textContent = mode === 'mandel' ? 'MANDELBROT • z₀ = 0' : 'JULIA • c = ' + juliaReal.toFixed(2) + ' + 0.156i'; $('experimentNote').textContent = mode === 'mandel' ? 'Each pixel represents a value of c in the complex plane. The colour shows how quickly its sequence escapes.' : 'The Julia set keeps c fixed and tests many starting points z₀. Changing c reshapes the entire boundary.' }
+            function reset() { centerX = -0.5; centerY = 0; zoom = 1; $('zoom').value = 1; draw() }
+            function setMode(m) { mode = m; $('mandelBtn').classList.toggle('active', m === 'mandel'); $('juliaBtn').classList.toggle('active', m === 'julia'); $('juliaControl').style.display = m === 'julia' ? 'block' : 'none'; if (m === 'julia') { centerX = 0; centerY = 0; zoom = 1 } else { centerX = -0.5; centerY = 0; zoom = 1 } draw() }
+            canvas.addEventListener('click', e => { const r = canvas.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height, scale = 1.65 / zoom; centerX += ((px - .5) * scale * (canvas.width / canvas.height)); centerY += ((.5 - py) * scale); zoom *= e.shiftKey ? .5 : 2; $('zoom').value = Math.min(18, zoom); draw() });
+            $('mandelBtn').onclick = () => setMode('mandel'); $('juliaBtn').onclick = () => setMode('julia'); $('resetBtn').onclick = reset; $('renderBtn').onclick = draw;
+            $('iterations').oninput = e => { $('iterVal').textContent = e.target.value; maxIter = +e.target.value; draw() }; $('zoom').oninput = e => { zoom = +e.target.value; draw() }; $('palette').onchange = e => { palette = e.target.value; draw() }; $('juliaC').oninput = e => { juliaReal = +e.target.value; $('juliaVal').textContent = juliaReal.toFixed(2); draw() };
+            $('randomBtn').onclick = () => { if (mode === 'mandel') { const presets = [[-.235, -.65, 3.5], [-.75, .1, 4], [-.16, 1.03, 2.8], [-.1, .65, 3.2]]; const p = presets[Math.floor(Math.random() * presets.length)];[centerX, centerY, zoom] = p } else { juliaReal = +(Math.random() * .9 - .75).toFixed(2); $('juliaC').value = juliaReal; $('juliaVal').textContent = juliaReal.toFixed(2) } draw(); toast('A new mathematical world generated!') };
+            $('saveBtn').onclick = () => { const a = document.createElement('a'); a.download = 'fractalverse-exploration.png'; a.href = canvas.toDataURL('image/png'); a.click(); toast('Image saved to your device.') };
+            document.querySelectorAll('[data-preset]').forEach(b => b.onclick = () => { setMode('mandel'); const p = b.dataset.preset; const vals = { classic: [-.5, 0, 1], seahorse: [-.748, .102, 7], elephant: [.285, .01, 3.7], spiral: [-.235, -.65, 5.5] };[centerX, centerY, zoom] = vals[p]; $('zoom').value = zoom; draw() });
+            let toastTimer; function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('show'), 1900) }
+            updateReadouts(); draw();
+        })();
+    </script>
+</body>
+
+</html>
